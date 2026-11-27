@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
+import { normalizeVisuals } from '../lib/index.js'
 
 const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
 
@@ -384,6 +385,38 @@ test('preserves the host preference across reload, host updates and returning to
     assert.equal(restored.preference, 'light')
     assert.equal(restored.attrs.has('data-ds-dark-theme'), false)
     assert.equal(restored.overrides.size, 0)
+  }
+})
+
+test('applies the active skin surfaces to DSH file cards even with the host set to light', async () => {
+  const { themes } = normalizeVisuals(JSON.parse(await readFile(new URL('../assets/visuals.json', import.meta.url), 'utf8')))
+  const forest = themes.find(skin => skin.id === 'xiaohei-forest')
+  const nezha = themes.find(skin => skin.id === 'nezha-gaming')
+  const tileOverride = '#242536'
+  const second = { ...nezha, theme: { ...nezha.theme, tokens: { ...nezha.theme.tokens, '--dsw-alias-card-tile-fill': tileOverride } } }
+  for (const windows of [false, true]) {
+    const instance = await mount([forest, second], forest.id, { windows, hostPreference: 'light' })
+    const check = (skin, tile) => {
+      const overrides = instance.overrides.get(`luoxiaohei-skins:${skin.id}`)
+      assert.ok(overrides)
+      for (const [name, value] of [
+        ['fill', skin.theme.tokens['--dsw-alias-bg-layer-1']],
+        ['fill-hover', skin.theme.tokens['--dsw-alias-interactive-bg-hover-solid']],
+        ['tile-fill', tile]
+      ]) {
+        assert.ok(value)
+        assert.equal(overrides[`--dsw-alias-card-${name}`]?.light, value)
+        assert.equal(overrides[`--dsw-alias-card-${name}`]?.dark, value)
+      }
+    }
+    check(forest, forest.theme.tokens['--dsw-alias-bg-layer-3'])
+    await instance.form.set('selectedSkin', second.id)
+    assert.equal(instance.overrides.size, 1)
+    check(second, tileOverride)
+    await instance.form.set('selectedSkin', 'default')
+    assert.equal(instance.overrides.size, 0)
+    assert.equal(instance.preference, 'light')
+    instance.dispose()
   }
 })
 
