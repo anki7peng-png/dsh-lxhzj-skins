@@ -5,13 +5,30 @@ import vm from 'node:vm'
 
 const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
 
-async function mount(themes, initial = 'default', { logoSlot = true, settingsSlot = true, existingLogo, rejectLogo = false, windows = false } = {}) {
+async function mount(themes, initial = 'default', { logoSlot = true, settingsSlot = true, existingLogo, rejectLogo = false, windows = false, hostPreference = 'system' } = {}) {
   const attrs = new Map(), effects = [], subscribers = new Set(), styles = [], components = {}, registrations = {}
   const logoName = 'conversation.hero.brand.mark', logoEntries = [], logoWaiters = new Set(), settingsWaiters = new Set(), warnings = []
   let logoDeclared = logoSlot, settingsDeclared = settingsSlot
-  let plugin, preference = 'system', formState = { status: 'ready', writable: true, value: { selectedSkin: initial } }
+  let plugin, preference = hostPreference, formState = { status: 'ready', writable: true, value: { selectedSkin: initial } }
   const overrides = new Map()
-  const body = { hasAttribute: key => attrs.has(key), getAttribute: key => attrs.get(key) ?? null, setAttribute: (key, value) => attrs.set(key, value), removeAttribute: key => attrs.delete(key), style: {}, append() {}, remove() {} }
+  const elements = [], paletteObservers = new Set()
+  const body = {
+    hasAttribute: key => attrs.has(key), getAttribute: key => attrs.get(key) ?? null,
+    setAttribute: (key, value) => attrs.set(key, value), removeAttribute: key => attrs.delete(key),
+    toggleAttribute(key, on) { if (on) attrs.set(key, ''); else attrs.delete(key) },
+    style: {}, append(element) { elements.push(element) }
+  }
+  body.toggleAttribute('data-ds-dark-theme', preference === 'dark')
+  class MutationObserver {
+    constructor(fn) { this.fn = fn }
+    observe() { paletteObservers.add(this.fn) }
+    disconnect() { paletteObservers.delete(this.fn) }
+  }
+  function createElement(type) {
+    return Object.assign(new EventTarget(), {
+      tagName: type.toUpperCase(), className: '', style: {}, setAttribute() {}, append() {}, remove() { this.removed = true }
+    })
+  }
   const React = {
     useSyncExternalStore: (_subscribe, snapshot) => snapshot(),
     useRef: value => ({ current: value }),
@@ -80,17 +97,17 @@ async function mount(themes, initial = 'default', { logoSlot = true, settingsSlo
     configForms: { get() { return form }, whileServed(_ids, fn) { return fn() } },
     effect(fn) { effects.push(fn()) },
     theme: {
-      getTheme: () => ({ preference }),
+      getTheme: () => ({ preference, active: { colorScheme: preference === 'dark' ? 'dark' : 'light' } }),
       setTheme(id) { preference = id },
       overrideTokens(source, tokens) { overrides.set(source, tokens); return () => overrides.delete(source) }
     }
   }
-  const sandbox = { window: { __ModuleLoader__: { load(value) { plugin = value.factory(() => React) } } }, navigator: windows ? { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', platform: 'Win32' } : { userAgent: 'Macintosh', platform: 'MacIntel' }, document: { body, head: { append(value) { styles.push(value) } }, createElement: type => ({ tagName: String(type).toUpperCase(), className: '', style: {}, setAttribute() {}, addEventListener() {}, append() {}, remove() { this.removed = true } }) }, fetch: async () => ({ ok: true, json: async () => ({ themes }) }), AbortController, console: { ...console, warn: (...args) => warnings.push(args) } }
+  const sandbox = { window: { __ModuleLoader__: { load(value) { plugin = value.factory(() => React) } } }, navigator: windows ? { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', platform: 'Win32' } : { userAgent: 'Macintosh', platform: 'MacIntel' }, document: { body, head: { append(value) { styles.push(value) } }, createElement }, MutationObserver, fetch: async () => ({ ok: true, json: async () => ({ themes }) }), AbortController, console: { ...console, warn: (...args) => warnings.push(args) } }
   vm.runInNewContext(source, sandbox)
   plugin.apply(ctx)
   await new Promise(resolve => setImmediate(resolve))
   return {
-    components, registrations, attrs, styles, form, overrides, logoEntries, warnings,
+    components, registrations, attrs, styles, form, overrides, logoEntries, warnings, body, elements,
     setLogoSlot(value) {
       logoDeclared = value
       for (const waiter of [...logoWaiters]) waiter.sync()
@@ -101,7 +118,11 @@ async function mount(themes, initial = 'default', { logoSlot = true, settingsSlo
       for (const waiter of [...settingsWaiters]) waiter.sync()
     },
     get preference() { return preference },
-    setPreference(value) { preference = value },
+    setPreference(value) {
+      preference = value
+      body.toggleAttribute('data-ds-dark-theme', value === 'dark')
+      for (const observer of paletteObservers) observer()
+    },
     dispose() { for (const effect of effects.reverse()) effect?.() }
   }
 }
@@ -111,7 +132,11 @@ const mountain = { id: 'mountain', name: '山水', available: true, background: 
 const future = { id: 'future', name: '待制作', available: false, background: null, theme: null, character: {} }
 const forestLogo = { ...forest, heroLogo: 'forest-logo.webp' }
 const mountainLogo = { ...mountain, heroLogo: 'mountain-logo.png' }
-const buttons = instance => instance.components['plugins.bundle.config']().children[5].children
+function bundleConfig(instance) {
+  const page = instance.components['plugins.bundle.config']()
+  return page.type(page.props)
+}
+const buttons = instance => bundleConfig(instance).children[5].children
 const countPupils = node => Array.isArray(node)
   ? node.reduce((sum, child) => sum + countPupils(child), 0)
   : (node?.props?.className?.includes('luoxiaohei-pupil') ? 1 : 0) + (node?.children ?? []).reduce((sum, child) => sum + countPupils(child), 0)
@@ -124,7 +149,7 @@ test('registers the shared skin and notification page in DSH settings', async ()
   assert.equal(entry.id, 'luoxiaohei-skins')
   assert.equal(entry.order, 25)
   assert.equal(entry.label(), '罗小黑皮肤与管理')
-  assert.equal(instance.components['settings.section'], instance.components['plugins.bundle.config'])
+  assert.equal(instance.components['settings.section'], instance.components['plugins.bundle.config']().type)
   const settings = () => instance.components['settings.section']()
   assert.equal(settings().children[6].children[0].children[0], '通知管理')
   settings().children[5].children[1].props.onClick()
@@ -133,6 +158,28 @@ test('registers the shared skin and notification page in DSH settings', async ()
   assert.equal(buttons(instance)[1].props['aria-checked'], true)
   instance.dispose()
   assert.equal(instance.components['settings.section'], undefined)
+})
+
+test('links to GitHub after notification settings and reuses the README badge only on the settings page', async () => {
+  const instance = await mount([forest], 'forest')
+  const page = instance.components['settings.section']()
+  const footer = page.children.at(-1)
+  assert.equal(page.children.at(-2).children[0].children[0], '通知管理')
+  assert.equal(footer.type, 'footer')
+  const [link, copy] = footer.children
+  assert.equal(link.type, 'a')
+  assert.equal(link.props.href, 'https://github.com/anki7peng-png/dsh-lxhzj-skins')
+  assert.equal(link.props.target, '_blank')
+  assert.equal(link.props.rel, 'noopener noreferrer')
+  const badge = new URL(imageOf(link).src, 'https://example.test/dsh/')
+  assert.equal(badge.pathname, '/dsh/api/plugin-manager/detail-file')
+  assert.equal(badge.searchParams.get('bundle'), 'dsh-luoxiaohei-skins')
+  assert.equal(badge.searchParams.get('document'), 'README.md')
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8')
+  assert.ok(readme.includes(`](${badge.searchParams.get('path')})](${link.props.href})`))
+  assert.ok(readme.includes(copy.children[0]))
+  assert.equal(bundleConfig(instance).children.some(child => child?.type === 'footer'), false)
+  instance.dispose()
 })
 
 test('shows one full-body cover in theme cards instead of four state thumbnails', async () => {
@@ -191,7 +238,8 @@ test('selects independent skins through the DSH form and restores the default', 
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(instance.styles[0].removed, true)
   assert.equal(instance.attrs.get('data-dsh-luoxiaohei-skin'), 'mountain')
-  assert.equal(instance.preference, 'dark')
+  assert.equal(instance.preference, 'system')
+  assert.equal(instance.attrs.has('data-ds-dark-theme'), true)
   assert.equal(instance.overrides.has('luoxiaohei-skins:mountain'), true)
   const pair = instance.overrides.get('luoxiaohei-skins:mountain')['--dsw-alias-bg-base']
   assert.equal(pair.light, 'transparent')
@@ -200,6 +248,7 @@ test('selects independent skins through the DSH form and restores the default', 
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(instance.attrs.has('data-dsh-luoxiaohei-skin'), false)
   assert.equal(instance.preference, 'system')
+  assert.equal(instance.attrs.has('data-ds-dark-theme'), false)
   instance.dispose()
 })
 
@@ -319,15 +368,56 @@ test('renders a hidden idle cameo image only when the active skin has a hero log
   plain.dispose()
 })
 
-test('does not overwrite a later external theme preference on unload', async () => {
-  const instance = await mount([mountain], 'mountain')
-  assert.equal(instance.preference, 'dark')
-  instance.setPreference('light')
-  instance.dispose()
-  assert.equal(instance.preference, 'light')
-  assert.equal(instance.overrides.size, 0)
+test('preserves the host preference across reload, host updates and returning to default', async () => {
+  for (const hostPreference of ['light', 'dark', 'system']) {
+    const first = await mount([mountain], 'mountain', { hostPreference })
+    const savedPreference = first.preference
+    first.dispose()
+    const restored = await mount([mountain], 'mountain', { hostPreference: savedPreference })
+    await restored.form.set('selectedSkin', 'default')
+    assert.equal(restored.preference, hostPreference)
+    assert.equal(restored.attrs.has('data-ds-dark-theme'), hostPreference === 'dark')
+    await restored.form.set('selectedSkin', 'mountain')
+    restored.setPreference('light')
+    assert.equal(restored.attrs.has('data-ds-dark-theme'), true)
+    restored.dispose()
+    assert.equal(restored.preference, 'light')
+    assert.equal(restored.attrs.has('data-ds-dark-theme'), false)
+    assert.equal(restored.overrides.size, 0)
+  }
 })
 
+test('a failed wallpaper can only remove its own image after switching skins', async () => {
+  const instance = await mount([forest, { ...forest, id: 'second' }], 'forest')
+  instance.body.style.backgroundImage = 'url("host.png")'
+  const first = instance.elements.at(-1)
+  await instance.form.set('selectedSkin', 'second')
+  const second = instance.elements.at(-1)
+  first.dispatchEvent(new Event('error'))
+  assert.equal(second.removed, undefined)
+  second.dispatchEvent(new Event('error'))
+  assert.equal(second.removed, true)
+  assert.match(instance.styles.at(-1).textContent, /body\[data-dsh-luoxiaohei-skin="second"\]:not\(:has\(> \.luoxiaohei-wallpaper\)\).*second\/forest\.png/)
+  await instance.form.set('selectedSkin', 'forest')
+  const last = instance.elements.at(-1)
+  await instance.form.set('selectedSkin', 'default')
+  last.dispatchEvent(new Event('error'))
+  assert.equal(instance.body.style.backgroundImage, 'url("host.png")')
+  instance.dispose()
+})
+
+test('keeps a draft with a cover visible and disabled even when its id was saved', async () => {
+  const instance = await mount([forest, { ...future, cardCover: 'preview.webp' }], 'future')
+  assert.equal(buttons(instance)[0].props['aria-checked'], true)
+  const draft = buttons(instance)[2]
+  assert.equal(draft.props.disabled, true)
+  assert.equal(draft.props['aria-checked'], false)
+  assert.match(draft.props['aria-label'], /素材待制作/)
+  await instance.form.set('selectedSkin', 'forest')
+  draft.props.onClick()
+  assert.equal(instance.form.getSnapshot().value.selectedSkin, 'forest')
+  instance.dispose()
+})
 
 test('renders a compact waiting avatar only when the composer is taken over', async () => {
   const instance = await mount([forest], 'forest')
@@ -343,5 +433,55 @@ test('renders a compact waiting avatar only when the composer is taken over', as
   const image = imageOf(waiting)
   assert.equal(image.src, '/skin-assets/luoxiaohei/forest/wait.png')
   assert.equal(countPupils(waiting), 0)
+  instance.dispose()
+})
+
+test('supports per-skin persona labels, cardCover, idleCameo, per-phase gazeLayout, compactCrop, and custom chrome', async () => {
+  const nezha = {
+    id: 'nezha-gaming',
+    name: '哪吒·电竞',
+    tagline: '深夜开黑 · 豆袋与红手柄',
+    accent: '#f06058',
+    available: true,
+    background: 'background.webp',
+    backgroundAnimated: 'background-animated.webp',
+    heroLogo: 'hero-logo.webp',
+    idleCameo: 'idle-cameo.webp',
+    cardCover: 'card-cover.webp',
+    compactCrop: '50% 42%',
+    theme: null,
+    character: { working: 'working.webp', waiting: 'waiting.webp', idle: 'idle.webp', unknown: 'unknown.webp' },
+    gaze: { working: 'working-gaze.webp', waiting: 'waiting-gaze.webp', idle: 'idle-gaze.webp', unknown: null },
+    gazeLayout: {
+      working: { center: [59.18, 39.38], left: [55.63, 39.35], right: [62.73, 39.41], width: 1.85, aspect: 0.92, maxRatio: 0.0055, color: '#201b1a' }
+    },
+    persona: { name: '哪吒', states: { working: '开黑', waiting: '等你', idle: '摸鱼', unknown: '掉线' } },
+    chrome: { baseBg: '#080a11', menuSurface: 'rgba(13, 16, 25, 0.96)', cardScrim: 'rgba(8, 10, 16, 0.50)' }
+  }
+  const instance = await mount([forest, nezha], 'nezha-gaming')
+  // Card cover uses cardCover instead of idle
+  const cards = buttons(instance)
+  assert.equal(imagesOf(cards[2])[0].src, '/skin-assets/luoxiaohei/nezha-gaming/card-cover.webp')
+  assert.match(cards[2].props.style.background, /rgba\(8, 10, 16, 0\.50\)/)
+  // Custom chrome applied in style
+  assert.match(instance.styles[0].textContent, /background-color: #080a11/)
+  assert.match(instance.styles[0].textContent, /--dsw-menu-surface-fill: rgba\(13, 16, 25, 0\.96\)/)
+  // Working state uses custom persona label, per-phase gazeLayout coordinates, and separate idleCameo
+  const dock = status => instance.components['conversation.composer.dock']({ sessionId: 's', useSessionStatus: select => select(new Map([['s', status]])) })
+  const working = dock({ running: true })
+  assert.equal(working.props.title, '哪吒 · 开黑')
+  assert.equal(working.props['aria-label'], '哪吒：开黑')
+  const face = working.children[0]
+  const pupils = face.children[1]
+  assert.equal(pupils[0].props.style.left, '55.63%')
+  assert.equal(pupils[0].props.style.top, '39.35%')
+  assert.equal(pupils[1].props.style.left, '62.73%')
+  const cameo = working.children.find(child => child?.props?.className === 'luoxiaohei-cameo')
+  assert.equal(cameo.props.src, '/skin-assets/luoxiaohei/nezha-gaming/idle-cameo.webp')
+  // Compact waiting avatar applies compactCrop
+  const compactWrapper = instance.components['conversation.session.header.actions']({ sessionId: 's', useSessionStatus: select => select(new Map([['s', { running: true, pendingInteraction: { kind: 'question' } }]])) })
+  const compactWaiting = compactWrapper.type(compactWrapper.props)
+  assert.equal(imageOf(compactWaiting).style.objectPosition, '50% 42%')
+  assert.equal(compactWaiting.props.title, '哪吒 · 等你')
   instance.dispose()
 })

@@ -30,9 +30,26 @@ test('validates theme ids, configured image names and semantic colors', () => {
   assert.equal(skin.gaze.working, 'gaze.png')
   assert.equal(skin.gaze.unknown, null)
   assert.equal(normalizeVisuals({ themes: [{ id: 'x', name: 'x', accent: 'red; background:url(x)' }] }).themes[0].accent, null)
+  const sanitized = normalizeVisuals({ themes: [{
+    id: 'safe-check', name: 'Check',
+    idleCameo: '../evil.webp', cardCover: 'cover.webp', compactCrop: '50% 42%',
+    chrome: { baseBg: '#080a11', menuSurface: 'rgba(13, 16, 25, 0.96)', frameBorder: 'red; background:url(x)' },
+    gazeLayout: { working: { center: [50, 40], left: [45, 40], right: [55, 40], width: 2, aspect: 1, maxRatio: 0.01, color: '#111' }, idle: { center: [999, 0], left: [1, 1], right: [2, 2] } }
+  }] }).themes[0]
+  assert.equal(sanitized.idleCameo, null)
+  assert.equal(sanitized.cardCover, 'cover.webp')
+  assert.equal(sanitized.compactCrop, '50% 42%')
+  assert.equal(sanitized.chrome.baseBg, '#080a11')
+  assert.equal(sanitized.chrome.menuSurface, 'rgba(13, 16, 25, 0.96)')
+  assert.equal(sanitized.chrome.frameBorder, undefined)
+  assert.ok(sanitized.gazeLayout.working)
+  assert.equal(sanitized.gazeLayout.idle, undefined)
   const logoOnly = normalizeVisuals({ themes: [{ id: 'logo-only', name: 'Logo', heroLogo: 'logo.webp' }] }).themes[0]
   assert.equal(logoOnly.heroLogo, 'logo.webp')
   assert.equal(logoOnly.available, true)
+  const draft = normalizeVisuals({ themes: [{ id: 'draft', name: 'Draft', available: false, cardCover: 'cover.webp' }] }).themes[0]
+  assert.equal(draft.cardCover, 'cover.webp')
+  assert.equal(draft.available, false)
 })
 
 test('ships and serves the complete 小黑·森林 visual set', async () => {
@@ -63,7 +80,7 @@ test('ships and serves the complete 小黑·森林 visual set', async () => {
   for (const state of ['working', 'waiting', 'idle']) {
     assert.ok((await stat(new URL(`../assets/xiaohei-forest/${state}-gaze.webp`, import.meta.url))).size > 10_000)
   }
-  assert.equal(visuals.themes.filter(theme => theme.available).length, 1)
+  assert.equal(visuals.themes.filter(theme => theme.available).length, 2)
   const handler = createAssetHandler()
   const res = response()
   await handler({ method: 'GET', url: '/skin-assets/luoxiaohei/xiaohei-forest/background.webp' }, res)
@@ -95,11 +112,56 @@ test('ships and serves the complete 小黑·森林 visual set', async () => {
   assert.equal(gaze.headers['Content-Type'], 'image/webp')
 })
 
-test('serves only each theme’s configured files and respects GET and HEAD', async () => {
+test('ships and serves the complete 哪吒·电竞 visual set', async () => {
+  const visuals = normalizeVisuals(JSON.parse(await readFile(new URL('../assets/visuals.json', import.meta.url), 'utf8')))
+  const nezha = visuals.themes.find(theme => theme.id === 'nezha-gaming')
+  assert.ok(nezha)
+  assert.equal(nezha.available, true)
+  assert.equal(nezha.accent, '#f06058')
+  assert.equal(nezha.heroLogo, 'hero-logo.webp')
+  assert.equal(nezha.idleCameo, 'idle-cameo.webp')
+  assert.equal(nezha.cardCover, 'card-cover.webp')
+  assert.equal(nezha.notificationIcon, null)
+  assert.equal(nezha.persona.notifications, undefined)
+  assert.equal(nezha.chrome.idleDot, '#5cc4de')
+  assert.equal(nezha.theme.tokens['--dsw-alias-button-info-fill'], '#f06058')
+  assert.equal(nezha.theme.tokens['--dsw-alias-button-info-hover'], '#ff7870')
+  assert.equal(nezha.compactCrop, '44% 62%')
+  assert.equal(nezha.theme.colorScheme, 'dark')
+  assert.ok(Object.keys(nezha.theme.tokens).length >= 30)
+  assert.equal(nezha.persona.name, '哪吒')
+  assert.equal(nezha.persona.states.working, '开黑')
+  assert.ok(nezha.gazeLayout.working && nezha.gazeLayout.waiting && nezha.gazeLayout.idle)
+  assert.ok(nezha.chrome.baseBg && nezha.chrome.menuSurface)
+  for (const file of ['background.webp', 'background-animated.webp', 'hero-logo.webp', 'idle-cameo.webp']) {
+    assert.ok((await stat(new URL(`../assets/nezha-gaming/${file}`, import.meta.url))).size > 100_000, file)
+  }
+  for (const file of ['working.webp', 'waiting.webp', 'idle.webp', 'unknown.webp', 'working-gaze.webp', 'waiting-gaze.webp', 'idle-gaze.webp', 'card-cover.webp']) {
+    assert.ok((await stat(new URL(`../assets/nezha-gaming/${file}`, import.meta.url))).size > 10_000, file)
+  }
+  const handler = createAssetHandler()
+  for (const [file, mime] of [
+    ['background.webp', 'image/webp'],
+    ['background-animated.webp', 'image/webp'],
+    ['hero-logo.webp', 'image/webp'],
+    ['idle-cameo.webp', 'image/webp'],
+    ['card-cover.webp', 'image/webp'],
+    ['working-gaze.webp', 'image/webp']
+  ]) {
+    const res = response()
+    await handler({ method: 'GET', url: `/skin-assets/luoxiaohei/nezha-gaming/${file}` }, res)
+    assert.equal(res.status, 200, file)
+    assert.equal(res.headers['Content-Type'], mime, file)
+  }
+})
+
+test('serves the shared notice icon independently and restricts other files to each theme', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'dsh-luoxiaohei-assets-'))
   try {
     await mkdir(join(dir, 'forest'))
     await mkdir(join(dir, 'mountain'))
+    await mkdir(join(dir, 'xiaohei-forest'))
+    await writeFile(join(dir, 'xiaohei-forest', 'notification-heixiu.png'), 'shared icon')
     await writeFile(join(dir, 'visuals.json'), JSON.stringify({ themes: [
       { id: 'forest', name: '森林', background: 'background.png', heroLogo: 'logo.webp', notificationIcon: 'notice.png', character: { working: 'missing.png' } },
       { id: 'mountain', name: '山水', background: null }
@@ -118,6 +180,10 @@ test('serves only each theme’s configured files and respects GET and HEAD', as
     assert.equal(res.status, 200); assert.equal(res.headers['Content-Type'], 'image/webp'); assert.equal(res.body.toString(), 'logo bytes')
     res = response(); await handler({ method: 'GET', url: '/skin-assets/luoxiaohei/forest/notice.png' }, res)
     assert.equal(res.status, 200); assert.equal(res.headers['Content-Type'], 'image/png'); assert.equal(res.body.toString(), 'notification icon')
+    res = response()
+    await handler({ method: 'GET', url: '/skin-assets/luoxiaohei/xiaohei-forest/notification-heixiu.png' }, res)
+    assert.equal(res.status, 200)
+    assert.equal(res.body.toString(), 'shared icon')
     for (const path of ['forest/private.png', 'forest/missing.png', 'mountain/background.png', 'forest/../private.png']) {
       res = response(); await handler({ method: 'GET', url: `/skin-assets/luoxiaohei/${path}` }, res)
       assert.equal(res.status, 404)

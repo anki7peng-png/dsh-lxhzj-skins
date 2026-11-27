@@ -5,6 +5,7 @@ import { EventEmitter } from 'node:events'
 import { Readable } from 'node:stream'
 import vm from 'node:vm'
 import { createMacNotificationHandler } from '../lib/notification-mac.js'
+import { createWindowsFocusHandler, WINDOWS_FOCUS_ROUTE } from '../lib/notification-windows.js'
 
 const source = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
 
@@ -19,9 +20,11 @@ function store(initial) {
   }
 }
 
-async function boot({ macDesktop = false, macHelper = false, macPostError = null } = {}) {
-  let plugin, config = { selectedSkin: 'forest', notificationsEnabled: false }
+async function boot({ macDesktop = false, windowsDesktop = false, macHelper = false, macPostError = null, rejectPageFocus = false } = {}) {
+  let plugin, config = { selectedSkin: 'xiaohei-forest', notificationsEnabled: false }
   const effects = [], components = {}, notices = [], macRequests = [], timers = new Map(), intervals = new Map(), formListeners = new Set()
+  const focusRequests = []
+  let pageFocuses = 0
   let nextTimer = 1
   const schedule = (fn, ms) => { const id = nextTimer++; timers.set(id, { fn, ms }); return id }
   const sessionStatus = store(new Map())
@@ -40,8 +43,8 @@ async function boot({ macDesktop = false, macHelper = false, macPostError = null
   class Notification {
     static permission = 'default'
     static async requestPermission() { Notification.permission = 'granted'; return 'granted' }
-    constructor(title, options) { notices.push({ title, options }) }
-    close() {}
+    constructor(title, options) { this.title = title; this.options = options; notices.push(this) }
+    close() { this.closed = true }
   }
   const body = { hasAttribute: () => false, getAttribute: () => null, setAttribute() {}, removeAttribute() {}, append() {}, style: {} }
   const ctx = {
@@ -52,22 +55,30 @@ async function boot({ macDesktop = false, macHelper = false, macPostError = null
     effect(fn) { effects.push(fn()) }
   }
   const window = {
-    location: macDesktop ? { protocol: 'dsh-app:', href: 'dsh-app://app/' } : { protocol: 'http:', href: 'http://127.0.0.1:3080/' },
+    location: new URL(macDesktop || windowsDesktop ? 'dsh-app://app/' : 'http://127.0.0.1:3080/'),
     __ModuleLoader__: { load(value) { plugin = value.factory(() => React) } },
     setInterval(fn) { const id = nextTimer++; intervals.set(id, fn); return id },
-    clearInterval(id) { intervals.delete(id) }, focus() {}
+    clearInterval(id) { intervals.delete(id) },
+    focus() { pageFocuses++; if (rejectPageFocus) throw new Error('DOM focus unavailable') }
   }
   const sandbox = {
     window, Notification, URL, AbortController, console, navigator: { userAgent: macDesktop ? 'Macintosh; Intel Mac OS X' : 'Windows' },
     setTimeout: schedule, clearTimeout: id => timers.delete(id),
     document: { body, head: { append() {} }, createElement: () => ({ setAttribute() {}, addEventListener() {}, remove() {} }), querySelectorAll: () => [] },
     fetch: async (url, options = {}) => {
+      if (url === WINDOWS_FOCUS_ROUTE) {
+        focusRequests.push(options)
+        return { ok: true }
+      }
       if (url === '/__luoxiaohei-skins/notification') {
         macRequests.push({ method: options.method || 'GET', body: options.body })
         if (options.method === 'POST') return { ok: !macPostError, json: async () => macPostError ? { ok: false, reason: macPostError } : { ok: true } }
         return { ok: true, json: async () => ({ ok: true, available: macHelper }) }
       }
-      return { ok: true, json: async () => ({ themes: [{ id: 'forest', name: '森林', available: true, theme: null, character: {}, gaze: {}, notificationIcon: 'notification-heixiu.png' }] }) }
+      return { ok: true, json: async () => ({ themes: [
+        { id: 'xiaohei-forest', name: '森林', available: true, character: {}, notificationIcon: 'notification-heixiu.png' },
+        { id: 'nezha-gaming', name: '哪吒', available: true, character: {}, notificationIcon: 'legacy.png', persona: { notifications: { approval: ['旧标题', '旧正文'] } } }
+      ] }) }
     }
   }
   vm.runInNewContext(source, sandbox)
@@ -75,11 +86,46 @@ async function boot({ macDesktop = false, macHelper = false, macPostError = null
   await new Promise(resolve => setImmediate(resolve))
   const controls = () => components['settings.section']().children[6]
   const flush = () => { for (const [id, timer] of [...timers]) { timers.delete(id); timer.fn() } }
-  return { notices, macRequests, Notification, form, controls, view: () => components['settings.section'](), sessionStatus, list, face, flush, timers, intervals, config: () => config, dispose: () => effects.reverse().forEach(fn => fn?.()) }
+  return { notices, macRequests, focusRequests, pageFocuses: () => pageFocuses, Notification, form, controls, view: () => components['settings.section'](), sessionStatus, list, face, flush, timers, intervals, config: () => config, dispose: () => effects.reverse().forEach(fn => fn?.()) }
 }
 
 const status = (running, pendingInteraction = null, completionUnread = false) => ({ running, pendingInteraction, completionUnread })
 const next = () => new Promise(resolve => setImmediate(resolve))
+
+test('only a click on the Windows Desktop notification requests native window focus', async () => {
+  const h = await boot({ windowsDesktop: true, rejectPageFocus: true })
+  h.controls().children[2].props.onClick()
+  await next()
+  h.sessionStatus.set(new Map([['s1', status(true, { kind: 'question', key: 'windows-question' })]]))
+  assert.equal(h.notices.length, 2)
+  assert.equal(h.focusRequests.length, 0)
+  const notice = h.notices.at(-1)
+  await notice.onclick()
+  assert.equal(notice.closed, true)
+  assert.equal(h.pageFocuses(), 1)
+  assert.equal(h.focusRequests.length, 1)
+  const request = h.focusRequests[0]
+  assert.equal(request.method, 'POST')
+  assert.equal(request.credentials, 'same-origin')
+  assert.equal(request.headers['x-luoxiaohei-focus'], 'focus')
+  assert.equal(request.body, undefined)
+  h.dispose()
+  await h.notices[0].onclick()
+  assert.equal(h.focusRequests.length, 1)
+})
+
+test('browser and macOS fallback notifications focus their page without the Windows request', async () => {
+  for (const macDesktop of [false, true]) {
+    const h = await boot({ macDesktop })
+    h.controls().children[2].props.onClick()
+    await next()
+    await h.notices[0].onclick()
+    assert.equal(h.notices[0].closed, true)
+    assert.equal(h.pageFocuses(), 1)
+    assert.equal(h.focusRequests.length, 0)
+    h.dispose()
+  }
+})
 
 test('macOS desktop works through the DSH notification channel when no helper is built', async () => {
   const h = await boot({ macDesktop: true })
@@ -88,7 +134,7 @@ test('macOS desktop works through the DSH notification channel when no helper is
   await next()
   assert.equal(h.config().notificationsEnabled, true)
   assert.equal(h.notices[0].title, '小黑 · 通知测试')
-  assert.equal(h.notices[0].options.icon, 'dsh-app://app/skin-assets/luoxiaohei/forest/notification-heixiu.png')
+  assert.equal(h.notices[0].options.icon, 'dsh-app://app/skin-assets/luoxiaohei/xiaohei-forest/notification-heixiu.png')
   assert.equal(h.macRequests.filter(request => request.method === 'POST').length, 0)
   h.sessionStatus.set(new Map([['s1', status(true, { kind: 'question', key: 'mac-q1' })]]))
   await next()
@@ -98,6 +144,7 @@ test('macOS desktop works through the DSH notification channel when no helper is
 
 test('macOS desktop keeps using the optional native helper when it is available', async () => {
   const h = await boot({ macDesktop: true, macHelper: true })
+  await h.form.set('selectedSkin', 'nezha-gaming')
   h.controls().children[2].props.onClick()
   await next()
   assert.equal(h.config().notificationsEnabled, true)
@@ -105,7 +152,7 @@ test('macOS desktop keeps using the optional native helper when it is available'
   assert.deepEqual(h.macRequests.filter(request => request.method === 'POST').map(request => JSON.parse(request.body).kind), ['test'])
   h.sessionStatus.set(new Map([['s1', status(true, { kind: 'approval', key: 'mac-a1' })]]))
   await next()
-  assert.deepEqual(h.macRequests.filter(request => request.method === 'POST').map(request => JSON.parse(request.body).kind), ['test', 'approval'])
+  assert.deepEqual(h.macRequests.filter(request => request.method === 'POST').map(request => JSON.parse(request.body)), [{ kind: 'test' }, { kind: 'approval' }])
   h.dispose()
 })
 
@@ -148,7 +195,7 @@ test('local notifications require opt-in and cover three kinds with deduplicatio
   await next()
   assert.equal(h.config().notificationsEnabled, true)
   assert.equal(h.notices.length, 1) // opt-in test, after permission
-  assert.equal(h.notices[0].options.icon, 'http://127.0.0.1:3080/skin-assets/luoxiaohei/forest/notification-heixiu.png')
+  assert.equal(h.notices[0].options.icon, 'http://127.0.0.1:3080/skin-assets/luoxiaohei/xiaohei-forest/notification-heixiu.png')
   h.notices.length = 0
   h.sessionStatus.set(new Map([['s1', status(true, { kind: 'approval', key: 'new' })]]))
   h.sessionStatus.set(new Map([['s1', status(true, { kind: 'approval', key: 'new' })]]))
@@ -176,6 +223,23 @@ test('local notifications require opt-in and cover three kinds with deduplicatio
   assert.equal(h.face.count(), 0)
   assert.equal(h.intervals.size, 0)
   assert.equal(h.timers.size, 0)
+})
+
+test('both skins and the default interface deliver the same Heyxiu notification', async () => {
+  const h = await boot()
+  h.controls().children[2].props.onClick()
+  await next()
+  for (const id of ['xiaohei-forest', 'nezha-gaming', 'default']) {
+    await h.form.set('selectedSkin', id)
+    h.sessionStatus.set(new Map([['s1', status(true, { kind: 'approval', key: id })]]))
+  }
+  assert.equal(h.notices.length, 4)
+  for (const { title, options } of h.notices.slice(1)) {
+    assert.equal(title, '小黑 · 需要审批')
+    assert.equal(options.body, '请回到 DSH 查看审批请求。')
+    assert.equal(options.icon, 'http://127.0.0.1:3080/skin-assets/luoxiaohei/xiaohei-forest/notification-heixiu.png')
+  }
+  h.dispose()
 })
 
 test('a late approval cancels a queued completion and unsupported interactions do not notify', async () => {
@@ -225,10 +289,57 @@ function request(method, { host = '127.0.0.1:3080', origin = 'dsh-app://app', re
   return req
 }
 async function call(handler, req) {
-  const res = { writeHead(status) { this.status = status; return this }, end(body) { this.body = JSON.parse(body); return this } }
+  const res = { writeHead(status) { this.status = status; return this }, end(body) { this.body = body && JSON.parse(body); return this } }
   await handler(req, res)
   return res
 }
+
+test('Windows focus is limited to authenticated local posts and coalesces simultaneous clicks', async () => {
+  const post = (options = {}) => {
+    const req = request('POST', options)
+    req.headers['x-luoxiaohei-focus'] = options.marker ?? 'focus'
+    return req
+  }
+  let focusCalls = 0
+  let resolveFocus
+  const handler = createWindowsFocusHandler({
+    connection: { requestRejection: req => req.headers.cookie ? undefined : 401 },
+    focusWindow: () => { focusCalls++; return new Promise(resolve => { resolveFocus = resolve }) }
+  })
+  assert.equal((await call(handler, request('GET'))).status, 405)
+  assert.equal((await call(handler, post())).status, 403)
+  assert.equal((await call(createWindowsFocusHandler(), post())).status, 403)
+  for (const options of [
+    { host: 'untrusted.example' }, { remote: '192.168.1.3' }, { origin: 'https://untrusted.example' }, { marker: '' }
+  ]) {
+    const req = post(options)
+    req.headers.cookie = 'test-session=valid'
+    assert.equal((await call(handler, req)).status, 403)
+  }
+  assert.equal(focusCalls, 0)
+  const authenticatedPost = () => {
+    const req = post()
+    delete req.headers.origin // Desktop inserts the host cookie and forwards without Origin.
+    req.headers.cookie = 'test-session=valid'
+    return req
+  }
+  const first = call(handler, authenticatedPost())
+  const second = call(handler, authenticatedPost())
+  await next()
+  assert.equal(focusCalls, 1)
+  resolveFocus(true)
+  for (const res of await Promise.all([first, second])) {
+    assert.equal(res.status, 200)
+    assert.deepEqual(res.body, { focused: true })
+  }
+  const deniedByWindows = call(handler, authenticatedPost())
+  await next()
+  assert.equal(focusCalls, 2)
+  resolveFocus(false)
+  const res = await deniedByWindows
+  assert.equal(res.status, 503)
+  assert.deepEqual(res.body, { focused: false })
+})
 
 test('macOS bridge accepts only local authenticated requests and fixed notification types', async () => {
   const calls = []
@@ -250,4 +361,7 @@ test('macOS bridge accepts only local authenticated requests and fixed notificat
   assert.equal((await call(locked, request('GET'))).status, 403)
   const missing = createMacNotificationHandler({ available: () => false })
   assert.equal((await call(missing, request('POST'))).body.reason, 'helper-unavailable')
+
+  assert.equal((await call(handler, request('POST', { body: '{"kind":"completion","skin":"nezha-gaming"}' }))).status, 200)
+  assert.deepEqual(calls.at(-1).args, ['--title', '小黑 · 本轮结束', '--body', '请回到 DSH 查看结果。'])
 })

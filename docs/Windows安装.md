@@ -14,7 +14,7 @@
    或 `github:anki7peng-png/dsh-lxhzj-skins`
    - 不要只输入 `dsh-lxhzj-skins`：安装器会把它当作 npm 包名，不会去 GitHub 查找。
 3. 安装完成后重启 DSH。
-4. 插件页 →「罗小黑系列皮肤」→ 选择「小黑·森林」。
+4. 打开「设置 → 罗小黑皮肤与管理」，选择「小黑·森林」或「哪吒·电竞」。
 
 如果安装器走 Git/pnpm，Windows 上需要先安装 Git；public 仓库不需要 `gh auth login`。
 
@@ -26,8 +26,9 @@ git ls-remote https://github.com/anki7peng-png/dsh-lxhzj-skins.git
 
 ## 2. 验收点
 
-- 插件页显示「罗小黑系列皮肤 · 1/6 可用」。
-- 选中「小黑·森林」后背景、深色 token 和悬浮小黑出现；Windows 会自动使用提亮版背景和更轻遮罩。
+- 皮肤管理页显示「2/6 可用」，另外四张主题卡可见且禁用。
+- 在「小黑·森林」和「哪吒·电竞」间切换，确认主区域显示所选主题的壁纸与角色。Windows 桌面壳的主框架应透明，侧栏保留自己的底色。
+- 先在 DSH 通用设置选择浅色或跟随系统，启用皮肤并重启 DSH，再选「DSH 默认界面」，应恢复之前的外观设置。
 - 右下角小黑标题只显示状态（巡林/等待/小憩/雾中），不再追加 `W9` 或其他版本标识。
 - 如果确认仍是旧客户端，请完全退出 DSH 再重开，而不是只刷新页面。
 - 输入栏右侧有小黑，输入栏与轮数/步数/token/上下文状态仍在底部。
@@ -37,7 +38,7 @@ git ls-remote https://github.com/anki7peng-png/dsh-lxhzj-skins.git
 ## 3. 已知风险
 
 - 悬浮定位依赖 DSH 0.2.2 的 composer CSS 模块类 `_composerStack`。如果 Windows 端 DSH 版本不同，小黑可能退回普通布局；请记录 DSH 版本。
-- Windows 桌面端尚未实测；macOS 隔离 Web 已验证。GitHub spec（`github:anki7peng-png/dsh-lxhzj-skins`）已在 macOS 隔离 profile 安装成功，可作为 Windows 安装的参考。
+- 0.1.21 已在 macOS 上用 DSH 0.2.2-rc.5 的隔离 Web 配置验证主题切换，并模拟 Windows 桌面壳验证背景。Windows 实机的壁纸亮度与缩放效果待复测。
 
 ## 4. 素材与公开说明
 

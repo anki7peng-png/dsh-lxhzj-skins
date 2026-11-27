@@ -88,4 +88,4 @@ body[data-dsh-luoxiaohei-platform="win32"][data-dsh-luoxiaohei-skin="xiaohei-for
 2. **不要只盯 `body` / `#root`。** DSH 的桌面壳 frame 可能是单独一层，`#root` 透明不代表没有别的全屏背景。
 3. **用元素栈采样，不要采样到输入框。** 输入框卡本身是 `rgba(6,16,12,.9)`，会误导判断；要选裸背景。
 4. **平台修复必须限定平台。** macOS 用原路径，Windows 才透明化 frame，避免回归。
-5. **frame 类名是版本相关的。** 升级 DSH 后重新检查 `.mP3x-q_frame` 是否仍存在；如果 DSH 改成内联 `!important`，需要在运行时清 inline style。
+5. **frame 类名会随 DSH 构建变化。** 从皮肤 0.1.21 起，通过直属子节点 `[data-shell-overlay]` 和 `[data-shell-bottom]` 定位主框架。升级后可在裸背景处复查命中的元素及其实际背景色。

@@ -104,6 +104,7 @@
     },
     {
       "id": "wuxian-landscape",
+      "available": false,
       "name": "无限·山水",
       "tagline": "待绘制",
       "heroLogo": null,
@@ -114,14 +115,213 @@
     {
       "id": "nezha-gaming",
       "name": "哪吒·电竞",
-      "tagline": "待绘制",
-      "heroLogo": null,
-      "theme": null,
-      "background": null,
-      "character": {}
+      "tagline": "深夜开黑 · 豆袋与红手柄",
+      "accent": "#f06058",
+      "heroLogo": "hero-logo.webp",
+      "idleCameo": "idle-cameo.webp",
+      "cardCover": "card-cover.webp",
+      "background": "background.webp",
+      "backgroundAnimated": "background-animated.webp",
+      "compactCrop": "44% 62%",
+      "character": {
+        "working": "working.webp",
+        "waiting": "waiting.webp",
+        "idle": "idle.webp",
+        "unknown": "unknown.webp"
+      },
+      "gaze": {
+        "working": "working-gaze.webp",
+        "waiting": "waiting-gaze.webp",
+        "idle": "idle-gaze.webp"
+      },
+      "gazeLayout": {
+        "working": {
+          "center": [
+            59.58,
+            41.65
+          ],
+          "left": [
+            56.0,
+            41.64
+          ],
+          "right": [
+            63.17,
+            41.67
+          ],
+          "width": 1.85,
+          "aspect": 0.92,
+          "maxRatio": 0.0055,
+          "color": "#201b1a"
+        },
+        "waiting": {
+          "center": [
+            39.04,
+            60.12
+          ],
+          "left": [
+            31.33,
+            58.11
+          ],
+          "right": [
+            46.75,
+            62.12
+          ],
+          "width": 3.15,
+          "aspect": 1.05,
+          "maxRatio": 0.0112,
+          "color": "#1a1e26"
+        },
+        "idle": {
+          "center": [
+            54.21,
+            42.51
+          ],
+          "left": [
+            51.08,
+            42.65
+          ],
+          "right": [
+            57.33,
+            42.36
+          ],
+          "width": 1.8,
+          "aspect": 0.95,
+          "maxRatio": 0.0055,
+          "color": "#201b1a"
+        }
+      },
+      "persona": {
+        "name": "哪吒",
+        "states": {
+          "working": "开黑",
+          "waiting": "等你",
+          "idle": "摸鱼",
+          "unknown": "掉线"
+        },
+        "whispers": {
+          "enterWorking": "哪吒上线开黑",
+          "resumeWorking": "收到 · 继续冲",
+          "waiting": "哪吒在等你回应",
+          "waitingToIdle": "等待结束 · 摸会儿鱼",
+          "idle": "本局结束 · 哪吒下机",
+          "unknown": "哪吒信号断了"
+        }
+      },
+      "chrome": {
+        "baseBg": "#080a11",
+        "frameBorder": "rgba(240, 146, 136, 0.16)",
+        "selectionBg": "rgba(240, 96, 88, 0.30)",
+        "selectionColor": "#fff4f3",
+        "focusRing": "rgba(240, 96, 88, 0.62)",
+        "menuSurface": "rgba(13, 16, 25, 0.96)",
+        "menuGroupHeader": "rgba(10, 12, 20, 0.98)",
+        "menuIcon": "#e8dfdc",
+        "pluginCardBg": "linear-gradient(145deg, rgba(18, 22, 34, 0.80), rgba(10, 12, 20, 0.74))",
+        "pluginCardBorder": "rgba(240, 146, 136, 0.16)",
+        "pluginCardHoverBg": "linear-gradient(145deg, rgba(28, 26, 38, 0.88), rgba(14, 16, 26, 0.82))",
+        "pluginCardHoverBorder": "rgba(240, 96, 88, 0.34)",
+        "settingsModalBg": "linear-gradient(180deg, rgba(18, 20, 28, 0.95), rgba(9, 11, 17, 0.97))",
+        "settingsModalBorder": "rgba(232, 204, 198, 0.15)",
+        "whisperBg": "rgba(14, 14, 22, 0.92)",
+        "whisperBorder": "rgba(240, 136, 126, 0.28)",
+        "whisperText": "#f6f0ee",
+        "whisperIdleBorder": "rgba(92, 196, 222, 0.42)",
+        "whisperWaitingBorder": "rgba(244, 184, 96, 0.52)",
+        "whisperUnknownBorder": "rgba(142, 162, 184, 0.38)",
+        "auraColor": "rgba(240, 96, 88, 0.18)",
+        "auraSoft": "rgba(240, 96, 88, 0.06)",
+        "captionColor": "rgba(244, 234, 232, 0.84)",
+        "idleDot": "#5cc4de",
+        "cardScrim": "rgba(8, 10, 16, 0.50)",
+        "cardAura": "rgba(240, 96, 88, 0.22)",
+        "heroGlow": "rgba(240, 142, 132, 0.26)"
+      },
+      "theme": {
+        "colorScheme": "dark",
+        "tokens": {
+          "--dsw-alias-bg-base": "transparent",
+          "--dsw-alias-bg-layer-1": "rgba(11, 13, 21, 0.84)",
+          "--dsw-alias-bg-layer-2": "rgba(15, 18, 28, 0.89)",
+          "--dsw-alias-bg-layer-3": "rgba(19, 23, 35, 0.93)",
+          "--dsw-alias-bg-overlay": "rgba(12, 15, 24, 0.96)",
+          "--dsw-alias-bg-module-platform": "rgba(16, 20, 31, 0.88)",
+          "--dsw-alias-bg-mask-1": "rgba(4, 6, 12, 0.44)",
+          "--dsw-alias-bg-mask-2": "rgba(4, 6, 12, 0.22)",
+          "--dsw-alias-bg-mask-3": "rgba(4, 6, 12, 0.54)",
+          "--dsw-alias-bg-skeleton": "rgba(240, 146, 136, 0.08)",
+          "--dsw-alias-border-l1": "rgba(244, 184, 156, 0.10)",
+          "--dsw-alias-border-l2": "rgba(240, 146, 136, 0.18)",
+          "--dsw-alias-border-l3": "rgba(240, 130, 120, 0.28)",
+          "--dsw-alias-border-l4": "rgba(240, 118, 108, 0.38)",
+          "--dsw-alias-label-primary": "#f6f2ef",
+          "--dsw-alias-label-primary-dimmed": "#e6ddd9",
+          "--dsw-alias-label-primary-foreground": "#0d0f17",
+          "--dsw-alias-label-primary-inverted": "#0c0e16",
+          "--dsw-alias-label-secondary": "#cfc6c3",
+          "--dsw-alias-label-tertiary": "#a59d9e",
+          "--dsw-alias-label-caption": "#857f84",
+          "--dsw-alias-label-dimmed": "#625f68",
+          "--dsw-alias-brand-primary": "#f06058",
+          "--dsw-alias-brand-primary-invert": "#fff2f0",
+          "--dsw-alias-brand-primary-new-colorprimary-new-color": "#f06058",
+          "--dsw-alias-brand-text": "#120a0b",
+          "--dsw-alias-link": "#72d2ea",
+          "--dsw-alias-button-primary-fill": "#f06058",
+          "--dsw-alias-button-primary-hover": "#ff7870",
+          "--dsw-alias-button-info-fill": "#f06058",
+          "--dsw-alias-button-info-hover": "#ff7870",
+          "--dsw-alias-button-primary-dimmed": "rgba(240, 96, 88, 0.42)",
+          "--dsw-alias-button-contrast-fill": "#f8f2f0",
+          "--dsw-alias-button-elevated-fill": "rgba(38, 28, 36, 0.92)",
+          "--dsw-alias-button-floating-fill": "rgba(14, 17, 26, 0.92)",
+          "--dsw-alias-button-floating-hover": "rgba(26, 24, 36, 0.96)",
+          "--dsw-alias-button-ghost-active-fill": "rgba(240, 96, 88, 0.14)",
+          "--dsw-alias-button-ghost-active-border": "rgba(240, 136, 126, 0.30)",
+          "--dsw-alias-button-ghost-active-hover": "rgba(240, 96, 88, 0.20)",
+          "--dsw-alias-button-tool-bar-fill": "rgba(24, 26, 38, 0.58)",
+          "--dsw-alias-button-tool-bar-fill-invisible": "rgba(10, 12, 20, 0.30)",
+          "--dsw-alias-button-tool-bar-hover": "rgba(34, 34, 48, 0.72)",
+          "--dsw-alias-interactive-bg-hover": "rgba(240, 96, 88, 0.08)",
+          "--dsw-alias-interactive-bg-active": "rgba(240, 96, 88, 0.15)",
+          "--dsw-alias-interactive-bg-hover-accent": "rgba(240, 96, 88, 0.22)",
+          "--dsw-alias-interactive-bg-hover-solid": "rgba(36, 28, 38, 0.92)",
+          "--dsw-alias-state-success-primary": "#74d6a8",
+          "--dsw-alias-state-success-secondary": "#95e2be",
+          "--dsw-alias-state-success-tertiary": "#1a3c32",
+          "--dsw-alias-state-warn-primary": "#f4b860",
+          "--dsw-alias-state-warn-secondary": "#f8ce8a",
+          "--dsw-alias-state-warn-tertiary": "#42321b",
+          "--dsw-alias-state-error-primary": "#ff7a75",
+          "--dsw-alias-state-error-secondary": "#ff9d99",
+          "--dsw-alias-state-business-primary": "#5cc4de",
+          "--dsw-alias-state-business-tertiary": "#193645",
+          "--dsw-alias-markdown-code-block": "rgba(9, 12, 20, 0.86)",
+          "--dsw-alias-markdown-code-block-banner": "rgba(14, 18, 28, 0.92)",
+          "--dsw-alias-markdown-inline-code": "rgba(30, 26, 38, 0.84)",
+          "--dsw-alias-markdown-tag": "rgba(30, 26, 38, 0.84)",
+          "--dsw-alias-markdown-citation": "rgba(36, 30, 44, 0.90)",
+          "--dsw-alias-scrollbar-bg-l1": "rgba(240, 128, 120, 0.15)",
+          "--dsw-alias-scrollbar-bg-l2": "rgba(240, 128, 120, 0.22)",
+          "--dsw-alias-scrollbar-hover-l1": "rgba(240, 128, 120, 0.30)",
+          "--dsw-alias-scrollbar-hover-l2": "rgba(240, 128, 120, 0.40)",
+          "--dsw-alias-toast-bg": "rgba(16, 18, 28, 0.96)",
+          "--dsw-alias-tooltip-bg": "rgba(16, 18, 28, 0.96)",
+          "--dsw-specific-bubble": "rgba(32, 24, 32, 0.90)",
+          "--dsw-specific-bubble-highlight": "rgba(240, 96, 88, 0.28)",
+          "--dsw-specific-input-major": "rgba(11, 14, 22, 0.90)",
+          "--dsw-specific-menu": "rgba(13, 16, 25, 0.96)",
+          "--dsw-specific-selector": "rgba(18, 22, 34, 0.94)",
+          "--dsw-specific-sidebar-fill": "rgba(10, 12, 19, 0.87)",
+          "--dsw-specific-sidebar-nav-item-hover": "rgba(240, 96, 88, 0.08)",
+          "--dsw-specific-sidebar-nav-item-active": "rgba(240, 96, 88, 0.14)",
+          "--dsw-specific-sidebar-nav-item-active-accent": "rgba(240, 96, 88, 0.22)",
+          "--dsw-specific-tip": "rgba(16, 18, 28, 0.96)"
+        }
+      }
     },
     {
       "id": "xiaobai-countryside",
+      "available": false,
       "name": "小白·乡村",
       "tagline": "待绘制",
       "heroLogo": null,
@@ -131,6 +331,7 @@
     },
     {
       "id": "fengxi-forest",
+      "available": false,
       "name": "风息·森林",
       "tagline": "待绘制",
       "heroLogo": null,
@@ -140,6 +341,7 @@
     },
     {
       "id": "longyou-hall",
+      "available": false,
       "name": "会馆·龙游",
       "tagline": "待绘制",
       "heroLogo": null,

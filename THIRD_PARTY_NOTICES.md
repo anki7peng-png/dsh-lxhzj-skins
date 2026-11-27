@@ -28,7 +28,7 @@ SOFTWARE.
 
 ## dsh-notify-me
 
-本机通知的 DSH 事件监听和 macOS 助手实现参考了 [dsh-notify-me](https://github.com/chromoany/dsh-notify-me)，采用 MIT License：
+本机通知的 DSH 事件监听、macOS 助手和 Windows 窗口激活参考了 [dsh-notify-me](https://github.com/chromoany/dsh-notify-me)，采用 MIT License。
 
 MIT License
 
