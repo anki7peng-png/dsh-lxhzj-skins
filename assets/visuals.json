@@ -104,13 +104,210 @@
     },
     {
       "id": "wuxian-landscape",
-      "available": false,
       "name": "无限·山水",
-      "tagline": "待绘制",
-      "heroLogo": null,
-      "theme": null,
-      "background": null,
-      "character": {}
+      "tagline": "青岚溪涧 · 游历山水与御金",
+      "accent": "#6ed2dc",
+      "heroLogo": "hero-logo.webp",
+      "idleCameo": "idle-cameo.webp",
+      "cardCover": "card-cover.webp",
+      "background": "background.webp",
+      "backgroundAnimated": "background-animated.webp",
+      "compactCrop": "48% 12%",
+      "character": {
+        "working": "working.webp",
+        "waiting": "waiting.webp",
+        "idle": "idle.webp",
+        "unknown": "unknown.webp"
+      },
+      "gaze": {
+        "working": "working-gaze.webp",
+        "waiting": "waiting-gaze.webp",
+        "idle": "idle-gaze.webp"
+      },
+      "gazeLayout": {
+        "working": {
+          "center": [
+            64.5,
+            25.68
+          ],
+          "left": [
+            61.83,
+            25.68
+          ],
+          "right": [
+            67.17,
+            25.68
+          ],
+          "width": 1.38,
+          "aspect": 1.05,
+          "maxRatio": 0.0046,
+          "color": "#235a4e"
+        },
+        "waiting": {
+          "center": [
+            47.67,
+            28.3
+          ],
+          "left": [
+            45.0,
+            28.39
+          ],
+          "right": [
+            50.33,
+            28.21
+          ],
+          "width": 1.56,
+          "aspect": 1.02,
+          "maxRatio": 0.0046,
+          "color": "#255b4f"
+        },
+        "idle": {
+          "center": [
+            41.77,
+            32.24
+          ],
+          "left": [
+            39.2,
+            32.39
+          ],
+          "right": [
+            44.33,
+            32.09
+          ],
+          "width": 1.66,
+          "aspect": 1.0,
+          "maxRatio": 0.0042,
+          "color": "#27695c"
+        }
+      },
+      "persona": {
+        "name": "无限",
+        "states": {
+          "working": "御金",
+          "waiting": "候你",
+          "idle": "静坐",
+          "unknown": "云游"
+        },
+        "whispers": {
+          "enterWorking": "无限出手 · 御金破局",
+          "resumeWorking": "收到 · 继续前行",
+          "waiting": "无限在等你决定",
+          "waitingToIdle": "等待结束 · 静坐片刻",
+          "idle": "此间事了 · 静坐片刻",
+          "unknown": "无限暂隐山岚之中"
+        }
+      },
+      "chrome": {
+        "baseBg": "#070f14",
+        "frameBorder": "rgba(138, 214, 224, 0.16)",
+        "selectionBg": "rgba(110, 210, 220, 0.28)",
+        "selectionColor": "#eefafc",
+        "focusRing": "rgba(110, 210, 220, 0.62)",
+        "menuSurface": "rgba(9, 20, 26, 0.96)",
+        "menuGroupHeader": "rgba(7, 16, 21, 0.98)",
+        "menuIcon": "#d9ecee",
+        "pluginCardBg": "linear-gradient(145deg, rgba(13, 28, 36, 0.80), rgba(7, 16, 22, 0.74))",
+        "pluginCardBorder": "rgba(138, 214, 224, 0.16)",
+        "pluginCardHoverBg": "linear-gradient(145deg, rgba(18, 38, 48, 0.88), rgba(10, 22, 30, 0.82))",
+        "pluginCardHoverBorder": "rgba(110, 210, 220, 0.34)",
+        "settingsModalBg": "linear-gradient(180deg, rgba(11, 24, 31, 0.95), rgba(6, 14, 19, 0.97))",
+        "settingsModalBorder": "rgba(176, 224, 230, 0.15)",
+        "whisperBg": "rgba(8, 20, 26, 0.92)",
+        "whisperBorder": "rgba(110, 210, 220, 0.30)",
+        "whisperText": "#edf7f8",
+        "whisperIdleBorder": "rgba(132, 218, 198, 0.44)",
+        "whisperWaitingBorder": "rgba(230, 200, 138, 0.54)",
+        "whisperUnknownBorder": "rgba(148, 180, 190, 0.38)",
+        "auraColor": "rgba(110, 210, 220, 0.18)",
+        "auraSoft": "rgba(110, 210, 220, 0.06)",
+        "captionColor": "rgba(232, 244, 246, 0.86)",
+        "idleDot": "#84dac6",
+        "cardScrim": "rgba(5, 13, 18, 0.52)",
+        "cardAura": "rgba(110, 210, 220, 0.22)",
+        "heroGlow": "rgba(138, 220, 228, 0.26)"
+      },
+      "theme": {
+        "colorScheme": "dark",
+        "tokens": {
+          "--dsw-alias-bg-base": "transparent",
+          "--dsw-alias-bg-layer-1": "rgba(8, 18, 24, 0.84)",
+          "--dsw-alias-bg-layer-2": "rgba(11, 24, 32, 0.89)",
+          "--dsw-alias-bg-layer-3": "rgba(15, 31, 40, 0.93)",
+          "--dsw-alias-bg-overlay": "rgba(9, 20, 26, 0.96)",
+          "--dsw-alias-bg-module-platform": "rgba(12, 26, 34, 0.88)",
+          "--dsw-alias-bg-mask-1": "rgba(2, 8, 12, 0.44)",
+          "--dsw-alias-bg-mask-2": "rgba(2, 8, 12, 0.22)",
+          "--dsw-alias-bg-mask-3": "rgba(2, 8, 12, 0.54)",
+          "--dsw-alias-bg-skeleton": "rgba(138, 214, 224, 0.08)",
+          "--dsw-alias-border-l1": "rgba(156, 218, 226, 0.10)",
+          "--dsw-alias-border-l2": "rgba(138, 214, 224, 0.18)",
+          "--dsw-alias-border-l3": "rgba(124, 212, 222, 0.28)",
+          "--dsw-alias-border-l4": "rgba(110, 210, 220, 0.38)",
+          "--dsw-alias-label-primary": "#eef6f7",
+          "--dsw-alias-label-primary-dimmed": "#d8e7e9",
+          "--dsw-alias-label-primary-foreground": "#061015",
+          "--dsw-alias-label-primary-inverted": "#071117",
+          "--dsw-alias-label-secondary": "#bed4d7",
+          "--dsw-alias-label-tertiary": "#93aeb3",
+          "--dsw-alias-label-caption": "#769398",
+          "--dsw-alias-label-dimmed": "#567076",
+          "--dsw-alias-brand-primary": "#6ed2dc",
+          "--dsw-alias-brand-primary-invert": "#ebfafc",
+          "--dsw-alias-brand-primary-new-colorprimary-new-color": "#6ed2dc",
+          "--dsw-alias-brand-text": "#061116",
+          "--dsw-alias-link": "#8be0e8",
+          "--dsw-alias-button-primary-fill": "#6ed2dc",
+          "--dsw-alias-button-primary-hover": "#8be0e8",
+          "--dsw-alias-button-info-fill": "#6ed2dc",
+          "--dsw-alias-button-info-hover": "#8be0e8",
+          "--dsw-alias-button-primary-dimmed": "rgba(110, 210, 220, 0.42)",
+          "--dsw-alias-button-contrast-fill": "#edf7f8",
+          "--dsw-alias-button-elevated-fill": "rgba(22, 46, 56, 0.92)",
+          "--dsw-alias-button-floating-fill": "rgba(10, 22, 29, 0.92)",
+          "--dsw-alias-button-floating-hover": "rgba(17, 36, 46, 0.96)",
+          "--dsw-alias-button-ghost-active-fill": "rgba(110, 210, 220, 0.13)",
+          "--dsw-alias-button-ghost-active-border": "rgba(138, 214, 224, 0.30)",
+          "--dsw-alias-button-ghost-active-hover": "rgba(110, 210, 220, 0.20)",
+          "--dsw-alias-button-tool-bar-fill": "rgba(16, 36, 46, 0.58)",
+          "--dsw-alias-button-tool-bar-fill-invisible": "rgba(6, 16, 22, 0.30)",
+          "--dsw-alias-button-tool-bar-hover": "rgba(22, 48, 60, 0.72)",
+          "--dsw-alias-interactive-bg-hover": "rgba(110, 210, 220, 0.08)",
+          "--dsw-alias-interactive-bg-active": "rgba(110, 210, 220, 0.15)",
+          "--dsw-alias-interactive-bg-hover-accent": "rgba(110, 210, 220, 0.22)",
+          "--dsw-alias-interactive-bg-hover-solid": "rgba(20, 44, 54, 0.92)",
+          "--dsw-alias-state-success-primary": "#84dac6",
+          "--dsw-alias-state-success-secondary": "#a2e6d6",
+          "--dsw-alias-state-success-tertiary": "#173c36",
+          "--dsw-alias-state-warn-primary": "#e6c88a",
+          "--dsw-alias-state-warn-secondary": "#f0daa8",
+          "--dsw-alias-state-warn-tertiary": "#3d3420",
+          "--dsw-alias-state-error-primary": "#e8928e",
+          "--dsw-alias-state-error-secondary": "#f2adaa",
+          "--dsw-alias-state-business-primary": "#6ed2dc",
+          "--dsw-alias-state-business-tertiary": "#163944",
+          "--dsw-alias-markdown-code-block": "rgba(6, 15, 20, 0.86)",
+          "--dsw-alias-markdown-code-block-banner": "rgba(10, 22, 29, 0.92)",
+          "--dsw-alias-markdown-inline-code": "rgba(18, 39, 49, 0.84)",
+          "--dsw-alias-markdown-tag": "rgba(18, 39, 49, 0.84)",
+          "--dsw-alias-markdown-citation": "rgba(22, 46, 58, 0.90)",
+          "--dsw-alias-scrollbar-bg-l1": "rgba(124, 212, 222, 0.15)",
+          "--dsw-alias-scrollbar-bg-l2": "rgba(124, 212, 222, 0.22)",
+          "--dsw-alias-scrollbar-hover-l1": "rgba(124, 212, 222, 0.30)",
+          "--dsw-alias-scrollbar-hover-l2": "rgba(124, 212, 222, 0.40)",
+          "--dsw-alias-toast-bg": "rgba(11, 24, 31, 0.96)",
+          "--dsw-alias-tooltip-bg": "rgba(11, 24, 31, 0.96)",
+          "--dsw-specific-bubble": "rgba(16, 36, 46, 0.90)",
+          "--dsw-specific-bubble-highlight": "rgba(110, 210, 220, 0.24)",
+          "--dsw-specific-input-major": "rgba(7, 17, 23, 0.90)",
+          "--dsw-specific-menu": "rgba(9, 20, 26, 0.96)",
+          "--dsw-specific-selector": "rgba(13, 28, 36, 0.94)",
+          "--dsw-specific-sidebar-fill": "rgba(6, 15, 20, 0.87)",
+          "--dsw-specific-sidebar-nav-item-hover": "rgba(110, 210, 220, 0.08)",
+          "--dsw-specific-sidebar-nav-item-active": "rgba(110, 210, 220, 0.14)",
+          "--dsw-specific-sidebar-nav-item-active-accent": "rgba(110, 210, 220, 0.22)",
+          "--dsw-specific-tip": "rgba(11, 24, 31, 0.96)"
+        }
+      }
     },
     {
       "id": "nezha-gaming",
@@ -119,6 +316,14 @@
       "accent": "#f06058",
       "heroLogo": "hero-logo.webp",
       "idleCameo": "idle-cameo.webp",
+      "cameo": {
+        "phase": "working",
+        "mode": "intermittent",
+        "minIntervalMs": 15000,
+        "maxIntervalMs": 30000,
+        "minDurationMs": 4200,
+        "maxDurationMs": 7600
+      },
       "cardCover": "card-cover.webp",
       "background": "background.webp",
       "backgroundAnimated": "background-animated.webp",

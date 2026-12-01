@@ -391,11 +391,12 @@ test('preserves the host preference across reload, host updates and returning to
 test('applies the active skin surfaces to DSH file cards even with the host set to light', async () => {
   const { themes } = normalizeVisuals(JSON.parse(await readFile(new URL('../assets/visuals.json', import.meta.url), 'utf8')))
   const forest = themes.find(skin => skin.id === 'xiaohei-forest')
+  const wuxian = themes.find(skin => skin.id === 'wuxian-landscape')
   const nezha = themes.find(skin => skin.id === 'nezha-gaming')
   const tileOverride = '#242536'
   const second = { ...nezha, theme: { ...nezha.theme, tokens: { ...nezha.theme.tokens, '--dsw-alias-card-tile-fill': tileOverride } } }
   for (const windows of [false, true]) {
-    const instance = await mount([forest, second], forest.id, { windows, hostPreference: 'light' })
+    const instance = await mount([forest, wuxian, second], forest.id, { windows, hostPreference: 'light' })
     const check = (skin, tile) => {
       const overrides = instance.overrides.get(`luoxiaohei-skins:${skin.id}`)
       assert.ok(overrides)
@@ -410,6 +411,9 @@ test('applies the active skin surfaces to DSH file cards even with the host set 
       }
     }
     check(forest, forest.theme.tokens['--dsw-alias-bg-layer-3'])
+    await instance.form.set('selectedSkin', wuxian.id)
+    assert.equal(instance.overrides.size, 1)
+    check(wuxian, wuxian.theme.tokens['--dsw-alias-bg-layer-3'])
     await instance.form.set('selectedSkin', second.id)
     assert.equal(instance.overrides.size, 1)
     check(second, tileOverride)
