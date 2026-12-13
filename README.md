@@ -32,6 +32,8 @@ github:anki7peng-png/dsh-lxhzj-skins
 
 安装后重启 DSH。Windows 安装与排障说明见 [docs/Windows安装.md](docs/Windows安装.md)。
 
+从插件 v0.1.23 起，支持 DSH 0.2.2 系列和 0.3.0-rc.1 起的 0.3 系列，macOS 和 Windows 使用同一个安装地址。
+
 ## 使用
 
 - 在 **「设置 → 罗小黑皮肤与管理」** 或插件详情页选择主题，切换立即生效，也可随时切回「DSH 默认界面」。
@@ -41,6 +43,9 @@ github:anki7peng-png/dsh-lxhzj-skins
 ## 更新日志
 
 > 日期以改动进入 [GitHub `main` 的推送记录](https://github.com/anki7peng-png/dsh-lxhzj-skins/activity?ref=refs%2Fheads%2Fmain) 为准，按美东时间（`America/New_York`）。待发布版本在首次推送时填写实际日期。
+
+### v0.1.23 · 2026-12-13
+- 支持 DSH 0.3 系列。会话状态服务未就绪时，皮肤和设置页仍可加载；服务出现后自动恢复通知监听。
 
 ### v0.1.22 · 2026-12-04
 - **新增「无限·山水」主题**：采用方案一「青岚溪涧 · 游历山水」，包含暮岚溪涧静态/动态空镜背景、御金/候你/静坐/云游四态、去瞳青玉眼动追踪、3D 环绕御金欢迎页动态标识与「师父躺平御金」10 秒闲置彩蛋。

@@ -1,9 +1,12 @@
 {
   "name": "dsh-luoxiaohei-skins",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "description": "罗小黑系列 DSH 皮肤：统一管理和切换角色主题。",
   "private": true,
   "type": "module",
+  "engines": {
+    "dsh": ">=0.2.2-0 <0.2.3-0 || >=0.3.0-rc.1 <0.4.0-0"
+  },
   "main": "./lib/index.js",
   "exports": {
     ".": "./lib/index.js",
@@ -43,14 +46,6 @@
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "^3.19.0"
-  },
-  "peerDependencies": {
-    "@deepseek-ai/dsh": ">=0.2.2-0 <0.2.3-0"
-  },
-  "peerDependenciesMeta": {
-    "@deepseek-ai/dsh": {
-      "optional": true
-    }
   },
   "repository": {
     "type": "git",

@@ -20,7 +20,7 @@ function store(initial) {
   }
 }
 
-async function boot({ macDesktop = false, windowsDesktop = false, macHelper = false, macPostError = null, rejectPageFocus = false } = {}) {
+async function boot({ macDesktop = false, windowsDesktop = false, macHelper = false, macPostError = null, rejectPageFocus = false, splitStatus = false } = {}) {
   let plugin, config = { selectedSkin: 'xiaohei-forest', notificationsEnabled: false }
   const effects = [], components = {}, notices = [], macRequests = [], timers = new Map(), intervals = new Map(), formListeners = new Set()
   const focusRequests = []
@@ -30,7 +30,12 @@ async function boot({ macDesktop = false, windowsDesktop = false, macHelper = fa
   const sessionStatus = store(new Map())
   const list = store({ byId: { s1: { running: false, retainedBy: { mainView: 1 } } } })
   const face = store({ sessionId: 's1', running: false, pending: [] })
-  const services = { sessions: { list, binding: () => ({ session: face }) }, uiSession: { sessionStatus } }
+  const services = {
+    sessions: { list, binding: () => ({ session: face }) },
+    uiSession: splitStatus ? {
+      get sessionStatus() { throw new Error('cannot get property "uiSession.sessionStatus" without inject') }
+    } : { sessionStatus }
+  }
   const form = {
     getSnapshot: () => ({ status: 'ready', writable: true, value: config }),
     subscribe(fn) { formListeners.add(fn); return () => formListeners.delete(fn) },
@@ -86,11 +91,30 @@ async function boot({ macDesktop = false, windowsDesktop = false, macHelper = fa
   await new Promise(resolve => setImmediate(resolve))
   const controls = () => components['settings.section']().children[6]
   const flush = () => { for (const [id, timer] of [...timers]) { timers.delete(id); timer.fn() } }
-  return { notices, macRequests, focusRequests, pageFocuses: () => pageFocuses, Notification, form, controls, view: () => components['settings.section'](), sessionStatus, list, face, flush, timers, intervals, config: () => config, dispose: () => effects.reverse().forEach(fn => fn?.()) }
+  const attachSplitStatus = () => {
+    services['uiSession.sessionStatus'] = sessionStatus
+    for (const retry of intervals.values()) retry()
+  }
+  return { notices, macRequests, focusRequests, pageFocuses: () => pageFocuses, Notification, form, controls, view: () => components['settings.section'](), sessionStatus, list, face, flush, timers, intervals, attachSplitStatus, config: () => config, dispose: () => effects.reverse().forEach(fn => fn?.()) }
 }
 
 const status = (running, pendingInteraction = null, completionUnread = false) => ({ running, pendingInteraction, completionUnread })
 const next = () => new Promise(resolve => setImmediate(resolve))
+
+test('skin settings load before a split session status service is available', async () => {
+  const h = await boot({ splitStatus: true })
+  assert.equal(h.view().type, 'section')
+  h.controls().children[2].props.onClick()
+  await next()
+  assert.equal(h.config().notificationsEnabled, true)
+  h.notices.length = 0
+
+  h.attachSplitStatus()
+  h.sessionStatus.set(new Map([['s1', status(true, { kind: 'question', key: 'split-q1' })]]))
+  assert.deepEqual(h.notices.map(n => n.title), ['小黑 · 有问题需要回答'])
+  h.dispose()
+  assert.equal(h.sessionStatus.count(), 0)
+})
 
 test('only a click on the Windows Desktop notification requests native window focus', async () => {
   const h = await boot({ windowsDesktop: true, rejectPageFocus: true })
